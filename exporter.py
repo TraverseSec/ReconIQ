@@ -1,12 +1,13 @@
 import json
 import csv
 
-def build_output_data(artifact_value, artifact_type, enrichment_result, risk_result):
+def build_output_data(artifact_value, artifact_type, enrichment_result, risk_result, ai_summary=None):
     return {
         "artifact_value": artifact_value,
         "artifact_type": artifact_type,
         "enrichment": enrichment_result,
         "risk": risk_result,
+        "ai_summary": ai_summary,
     }
 
 
@@ -47,6 +48,7 @@ def save_csv_report(output_data, filename):
         "risk_score": risk.get("score", ""),
         "severity": risk.get("severity", ""),
         "reasons": "; ".join(reasons),
+        "ai_summary": output_data.get("ai_summary", ""),
     }
 
     for key, value in enrichment.items():

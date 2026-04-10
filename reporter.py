@@ -38,7 +38,7 @@ def format_invalid_input(value):
     return "\n".join(lines)
 
 
-def format_report(artifact_value, artifact_type, enrichment_result, risk_result):
+def format_report(artifact_value, artifact_type, enrichment_result, risk_result, ai_summary=None):
     if not isinstance(enrichment_result, dict):
         enrichment_result = {}
 
@@ -50,6 +50,7 @@ def format_report(artifact_value, artifact_type, enrichment_result, risk_result)
     score = risk_result.get("score", "Not available")
     severity = risk_result.get("severity", "Not available")
     reasons = risk_result.get("reasons", [])
+    summary_text = ai_summary or "AI summary unavailable."
 
     if not reasons:
         reasons = ["No reasons available."]
@@ -93,5 +94,12 @@ def format_report(artifact_value, artifact_type, enrichment_result, risk_result)
 
     for reason in reasons:
         lines.append(f"- {reason}")
+
+    lines.extend([
+        "",
+        "AI Summary",
+        "-" * 60,
+        summary_text,
+    ])
 
     return "\n".join(lines)
