@@ -1,0 +1,4 @@
+flask
+ipwhois
+openai
+python-dotenv

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReconIQ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow">Security Triage Workbench</p>
+                <h1>ReconIQ</h1>
+                <p class="hero-text">
+                    Analyze IPs, domains, URLs, and file hashes in a browser-first workflow.
+                    The current version keeps the original rule-based pipeline and surfaces the
+                    results in a cleaner interface.
+                </p>
+            </div>
+            <div class="hero-panel">
+                <p class="panel-title">Try Inputs Like</p>
+                <div class="example-list">
+                    <span>8.8.8.8</span>
+                    <span>google.com</span>
+                    <span>http://example.com/file.exe</span>
+                    <span>d41d8cd98f00b204e9800998ecf8427e</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-grid">
+            <section class="card form-card">
+                <h2>Analyze Artifact</h2>
+                <form method="post" class="artifact-form">
+                    <label for="artifact">Artifact</label>
+                    <input
+                        id="artifact"
+                        name="artifact"
+                        type="text"
+                        placeholder="Enter an IP, domain, URL, or file hash"
+                        value="{{ artifact_input }}"
+                        autocomplete="off"
+                    >
+                    <button type="submit">Run Analysis</button>
+                </form>
+            </section>
+
+            {% if result %}
+                {% if not result.ok %}
+                    <section class="card status-card invalid">
+                        <h2>Invalid Input</h2>
+                        <p>{{ result.message }}</p>
+                        <div class="artifact-pill">{{ result.artifact_value or "No input provided" }}</div>
+                    </section>
+                {% else %}
+                    <section class="card summary-card">
+                        <div class="section-header">
+                            <div>
+                                <p class="section-kicker">Artifact</p>
+                                <h2>{{ result.artifact_value }}</h2>
+                                {% if result.enrichment.get("owner_name") %}
+                                    <p class="owner-line">Belongs to: {{ result.enrichment.get("owner_name") }}</p>
+                                {% endif %}
+                            </div>
+                            <span class="artifact-type">{{ result.artifact_type }}</span>
+                        </div>
+
+                        <div class="risk-banner severity-{{ result.risk.severity|lower }}">
+                            <div>
+                                <p class="risk-label">Risk Score</p>
+                                <p class="risk-score">{{ result.risk.score }}</p>
+                            </div>
+                            <div>
+                                <p class="risk-label">Severity</p>
+                                <p class="risk-severity">{{ result.risk.severity }}</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <h2>Enrichment Data</h2>
+                        <div class="data-grid">
+                            {% for key, value in result.enrichment.items() %}
+                                {% if key not in ("artifact_type", "value") %}
+                                    <div class="data-item">
+                                        <p class="data-key">{{ format_label(key) }}</p>
+                                        <p class="data-value">{{ format_value(value) }}</p>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <h2>Reasons</h2>
+                        <ul class="reason-list">
+                            {% for reason in result.risk.reasons %}
+                                <li>{{ reason }}</li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+
+                    <section class="card ai-card">
+                        <h2>AI Summary</h2>
+                        <p class="ai-summary">{{ result.ai_summary }}</p>
+                    </section>
+                {% endif %}
+            {% else %}
+                <section class="card empty-card">
+                    <h2>Ready For Analysis</h2>
+                    <p>
+                        Submit an artifact to see validation, enrichment, rule-based risk scoring,
+                        and the generated summary in one place.
+                    </p>
+                </section>
+            {% endif %}
+        </main>
+    </div>
+</body>
+</html>
